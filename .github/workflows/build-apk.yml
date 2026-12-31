@@ -22,6 +22,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Fix JVM target mismatch
+        run: |
+          cat >> FFUltraBooster/app/build.gradle.kts <<'EOF'
+
+          android {
+              kotlinOptions {
+                  jvmTarget = "1.8"
+              }
+          }
+          EOF
+
       - name: Extract project
         run: unzip FFUltraBooster-Android-Project.zip
 
