@@ -22,30 +22,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Fix JVM target mismatch
-        run: |
-          cat >> FFUltraBooster/app/build.gradle.kts <<'EOF'
-
-          android {
-      - name: Fix JVM target mismatch
-        run: |
-          cat >> FFUltraBooster/app/build.gradle.kts <<'EOF'
-
-          android {
-              kotlinOptions {
-                  jvmTarget = "1.8"
-              }
-          }
-          EOF
-
-              kotlinOptions {
-                  jvmTarget = "1.8"
-              }
-          }
-          EOF
-
       - name: Extract project
-        run: unzip FFUltraBooster-Android-Project.zip
+        run: |
+          unzip -q FFUltraBooster-Android-Project.zip
+          echo "Project extracted"
+
+      - name: Fix JVM target mismatch
+        run: |
+          FILE="FFUltraBooster/app/build.gradle.kts"
+
+          if [ ! -f "$FILE" ]; then
+            echo "Gradle file not found!"
+            find . -name build.gradle.kts
+            exit 1
+          fi
+
+          sed -i 's/jvmTarget = "1.8"/jvmTarget = "17"/g' "$FILE"
+          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' "$FILE"
+
+          echo "JVM target updated"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -53,10 +48,13 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle -p FFUltraBooster assembleDebug
+        run: |
+          gradle -p FFUltraBooster assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FF-Ultra-Booster-APK
-          path: FFUltraBooster/app/build/outputs/apk/debug/app-debug.apk
+          path: FFUltraBooster/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
