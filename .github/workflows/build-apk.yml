@@ -24,15 +24,22 @@ jobs:
           java-version: '17'
 
       - name: Extract project
-        run: unzip -o FFUltraBooster-Android-Project.zip
+        run: |
+          unzip -o FFUltraBooster-Android-Project.zip
 
-      - name: Fix JVM target mismatch
+      - name: Fix Java and Kotlin JVM targets
         run: |
           cat >> FFUltraBooster/app/build.gradle.kts <<'EOF'
 
-          tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
+          tasks.withType<JavaCompile>().configureEach {
               sourceCompatibility = "17"
               targetCompatibility = "17"
+          }
+
+          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
           }
           EOF
 
@@ -49,5 +56,7 @@ jobs:
         with:
           name: FF-Ultra-Booster-APK
           path: FFUltraBooster/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
 
 
