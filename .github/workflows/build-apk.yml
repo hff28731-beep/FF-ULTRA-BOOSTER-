@@ -1,4 +1,5 @@
 
+
 name: Build FF Ultra Booster APK
 
 on:
@@ -23,24 +24,17 @@ jobs:
           java-version: '17'
 
       - name: Extract project
-        run: |
-          unzip -q FFUltraBooster-Android-Project.zip
-          echo "Project extracted"
+        run: unzip -o FFUltraBooster-Android-Project.zip
 
       - name: Fix JVM target mismatch
         run: |
-          FILE="FFUltraBooster/app/build.gradle.kts"
+          cat >> FFUltraBooster/app/build.gradle.kts <<'EOF'
 
-          if [ ! -f "$FILE" ]; then
-            echo "Gradle file not found!"
-            find . -name build.gradle.kts
-            exit 1
-          fi
-
-          sed -i 's/jvmTarget = "1.8"/jvmTarget = "17"/g' "$FILE"
-          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' "$FILE"
-
-          echo "JVM target updated"
+          tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
+              sourceCompatibility = "17"
+              targetCompatibility = "17"
+          }
+          EOF
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -48,13 +42,12 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: |
-          gradle -p FFUltraBooster assembleDebug
+        run: gradle -p FFUltraBooster assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FF-Ultra-Booster-APK
           path: FFUltraBooster/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+
 
